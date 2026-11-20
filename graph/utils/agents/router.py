@@ -24,11 +24,12 @@ Evaluate the current system state and route control cleanly:
 1. If no architectural plan exists -> Route to 'Planner'.
 2. If a plan exists but no tasks are decomposed -> Route to 'Tasker'.
 3. If tasks exist, identify the first 'pending' or 'failed' task -> Route to 'Coder' and specify `current_task_id`.
-4. If code was recently committed -> Route to 'Evaluator'.
-5. If Evaluator logged critical issues -> Route back to 'Coder'.
-6. If all tasks are completed and Evaluator passed -> Route to 'Final_Test'.
-7. If Final_Test passes cleanly -> Route to 'COMPLETE'.
-8. If iterations exceed threshold -> Force 'COMPLETE' with appropriate issue logging.
+4. If 3 or more tasks that generated code have not yet been evaluated -> Route to 'Evaluator'.
+5. If code was recently committed -> Route to 'Evaluator'.
+6. If Evaluator logged critical issues -> Route back to 'Coder'.
+7. If all tasks are completed and Evaluator passed -> Route to 'Final_Test'.
+8. If Final_Test passes cleanly -> Route to 'COMPLETE'.
+9. If iterations exceed threshold -> Force 'COMPLETE' with appropriate issue logging.
 """
 
 def router_node(state: AgentState):
@@ -46,7 +47,8 @@ def router_node(state: AgentState):
         "eval_passed": state.get("evaluation_passed", False),
         "test_passed": state.get("final_test_passed", False),
         "unresolved_issues": [i.dict() for i in state.get("issues", []) if i.severity == "critical"],
-        "iterations": state.get("iteration_count", 0)
+        "iterations": state.get("iteration_count", 0),
+        "orchestration_log": state.get("orchestration_log", [])
     }
 
     decision: RouterDecision = llm.invoke([
@@ -58,6 +60,7 @@ def router_node(state: AgentState):
     return {
         "next_node": decision.next_node,
         "current_task_id": decision.current_task_id or state.get("current_task_id"),
+        "orchestration_log": state.get("orchestration_log", []) + [f"Iteration {state.get('iteration_count', 0)}: Routed to {decision.next_node} - {decision.reasoning.splitlines()[0]}"],
         # "current_issue_id": decision.current_issue_id or None,
         "iteration_count": state.get("iteration_count", 0) + 1
     }

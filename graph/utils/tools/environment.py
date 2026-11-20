@@ -55,25 +55,25 @@ def check_python_version(path: str) -> str:
     return "Python virtual environment is not set up."
 
 @tool
-def setup_uv_virtual_environment(path: str) -> str:
+def setup_python_environment(path: str) -> str:
     """Setup the Python environment for the specified virtual environment."""
     global VIRTUAL_ENVIRONMENT
-    logger.info(f"Tool_Invoked,'setup_virtual_environment','{path}'")
+    logger.info(f"Tool_Invoked,'setup_python_environment','{path}'")
 
     local_env = get_python_environment()
     try:
         result = subprocess.run(["uv", "venv"], capture_output=True, text=True, env=local_env)
-        if result.return_code == 0:
+        if result.returncode == 0:
             VIRTUAL_ENVIRONMENT = True
         return result.stdout.strip()
     except Exception as e:
         return f"Error: {e}"
 
 @tool
-def add_package_uv_virtual_environment(package_name: str) -> str:
+def add_python_package(package_name: str) -> str:
     """Add a package to the specified uv virtual environment."""
     global VIRTUAL_ENVIRONMENT
-    logger.info(f"Tool_Invoked,'add_package_uv_virtual_environment','{package_name}'")
+    logger.info(f"Tool_Invoked,'add_python_package','{package_name}'")
 
     local_env = get_python_environment()
     

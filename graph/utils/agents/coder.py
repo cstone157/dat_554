@@ -10,7 +10,7 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from ..state import AgentState, Task
 from ..llm import get_llm
 from ..tools import create_file, read_file, list_files, insert_into_file, append_to_file, \
-    update_file, check_python_version, setup_uv_virtual_environment, add_package_uv_virtual_environment, \
+    update_file, check_python_version, setup_python_environment, add_python_package, \
     run_python_script, create_directory, setup_git_repository
 
 logger = logging.getLogger(__name__)
@@ -57,7 +57,7 @@ def coder_node(state: AgentState):
     conversation = [SystemMessage(content="You are a Principal Software Engineer."), HumanMessage(content=prompt)]
     llm = get_llm().bind_tools([
         create_file, read_file, list_files, insert_into_file, append_to_file, update_file,
-        check_python_version, setup_uv_virtual_environment, add_package_uv_virtual_environment, 
+        check_python_version, setup_python_environment, add_python_package, 
         run_python_script, create_directory, setup_git_repository
     ])
 
@@ -83,8 +83,8 @@ def coder_node(state: AgentState):
                 "append_to_file": append_to_file,
                 "update_file": update_file,
                 "check_python_version": check_python_version,
-                "setup_uv_virtual_environment": setup_uv_virtual_environment,
-                "add_package_uv_virtual_environment": add_package_uv_virtual_environment,
+                "setup_python_environment": setup_python_environment,
+                "add_python_package": add_python_package,
                 "run_python_script": run_python_script,
                 "create_directory": create_directory,
                 "setup_git_repository": setup_git_repository
@@ -92,27 +92,34 @@ def coder_node(state: AgentState):
             try:
                 result = tool.invoke(tool_call["args"])
 
-                # Track assigned files and touched files on disk
-                fp = tool_call["args"].get("file_path")
-                if fp:
-                    if fp not in current_task.assigned_files:
-                        current_task.assigned_files.append(fp)
-                    if tool_name in (
-                        "create_file", "read_file", "list_files",
-                        "insert_into_file", "append_to_file", "update_file"
-                    ):
-                        touched_files.add(fp)
+                try:
+                    # Track assigned files and touched files on disk
+                    fp = tool_call["args"].get("file_path")
 
-                # For create/update, the content is directly available from args
-                if tool_name == "create_file":
-                    workspace[fp] = tool_call["args"].get("content", "")
-                elif tool_name == "update_file":
-                    workspace[fp] = tool_call["args"].get("content", "")
+                    if fp:
+                        if fp not in current_task.assigned_files:
+                            current_task.assigned_files.append(fp)
+                        if tool_name in (
+                            "create_file", "read_file", "list_files",
+                            "insert_into_file", "append_to_file", "update_file"
+                        ):
+                            touched_files.add(fp)
 
-                conversation.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
+                    # For create/update, the content is directly available from args
+                    if tool_name == "create_file":
+                        workspace[fp] = tool_call["args"].get("content", "")
+                    elif tool_name == "update_file":
+                        workspace[fp] = tool_call["args"].get("content", "")
+
+                    conversation.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
+                except Exception as e:
+                    fp = None
+                    logger.error(f"Tool_Invoked, 'tool_call', '{e}'")
+                    conversation.append(ToolMessage(content=f"Error occurred while invoking tool: {e}", tool_call_id=tool_call["id"]))
+
             except Exception as e:
                 trace_str = traceback.format_exc()
-                logger.error(f"Tool call failed: {e}\n{trace_str.split('\n')[0]}")
+                logger.error(f"Tool_Invoked, 'tool_call', 'tool call failed: {e}\n{"\\n".join(trace_str.split('\n'))}'")
                 conversation.append(ToolMessage(content=f"Tool call failed: {e}\n{trace_str}", tool_call_id=tool_call["id"]))
 
         # After all tools in the batch have executed on disk, sync touched files from disk into workspace.

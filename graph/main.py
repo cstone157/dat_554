@@ -5,6 +5,7 @@ import argparse
 import logging
 import os
 import uuid
+import traceback
 
 from dotenv import load_dotenv
 
@@ -86,8 +87,12 @@ def main():
         logger.info(f"Workflow,'END','{result}'")
     except Exception as e:
         logger.error(f"Workflow,'ERROR','{e}'")
-        e.printStackTrace()
-
+        traceback.print_exc()
+        
+        # 2. Inspect the partial response and token usage that caused the cutoff
+        if e.completion:
+            print("Token usage:", e.completion.usage)
+            print("Partial content:", e.completion.choices[0].message.content)
 
 
 
