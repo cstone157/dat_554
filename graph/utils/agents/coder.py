@@ -29,13 +29,17 @@ def coder_node(state: AgentState):
     current_task.status = "in_progress"
     task_desc = current_task.description if current_task else "General implementation"
 
-    # Get the issues for the current task
-    issues = []
-    for i in state.get("issues", []):
-        if i.task_id == current_task_id:
-            issues.append(i)
-    issues_context = "\n".join([i.description for i in issues])
-    prompt = f"Implement task: {task_desc}.\nExisting Issues to fix:\n{issues_context}"
+    # Check for any unresolved issues across all tasks and prioritize fixing them first
+    all_issues = [i for i in state.get("issues", []) if i.task_id == current_task_id or i.task_id is None]
+    
+    if all_issues:
+        # Prioritize resolving issues before implementing the task code
+        prompt_parts = ["Prioritize resolving unresolved issues.\n"]
+        issue_text = "\n".join([f"- [{i.severity}] {i.description}" + (f"\n  Suggested fix: {i.suggested_fix}" if i.suggested_fix else "") for i in all_issues])
+        prompt_parts.append(f"Unresolved Issues to fix:\n{issue_text}")
+        prompt = "\n".join(prompt_parts) + f"\n\nThen implement task: {task_desc}."
+    else:
+        prompt = f"Implement task: {task_desc}.\nExisting Issues to fix:\n"
 
     logger.info(f"Agent_Invoked,'coder_node','{prompt.split('\n')[0]}'")
 
@@ -90,9 +94,9 @@ def coder_node(state: AgentState):
                 "setup_git_repository": setup_git_repository
             }[tool_name]
             try:
-                result = tool.invoke(tool_call["args"])
-
                 try:
+                    result = tool.invoke(tool_call["args"])
+
                     # Track assigned files and touched files on disk
                     fp = tool_call["args"].get("file_path")
 

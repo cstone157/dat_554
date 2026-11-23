@@ -10,7 +10,6 @@ from .files import get_project_folder, validate_path_within_project_folder
 logger = logging.getLogger(__name__)
 
 ENVIRONMENT_VARIABLES = None
-VIRTUAL_ENVIRONMENT = False
 def get_python_environment():
     """
     Setup the Python environment for the project.
@@ -28,82 +27,62 @@ def get_python_environment():
 
 
 @tool
-def setup_git_repository(path: str) -> str:
+def setup_git_repository() -> str:
     """Initialize a Git repository in the specified project folder."""
-    logger.info(f"Tool_Invoked,'setup_git_repository','{path}'")
-
     local_env = get_python_environment()
-    try:
-        result = subprocess.run(["git", "init", path], capture_output=True, text=True, env=local_env)
-        return result.stdout.strip()
-    except Exception as e:
-        return f"Error: {e}"
+    logger.info(f"Tool_Invoked,'setup_git_repository','{local_env.get('PROJECT_FOLDER', '')}'")
+    result = subprocess.run(["git", "init"], capture_output=True, text=True, env=local_env)
+    return result.stdout.strip()
 
 @tool
 def check_python_version(path: str) -> str:
     """Check the Python version in the specified virtual environment."""
-    global VIRTUAL_ENVIRONMENT
     logger.info(f"Tool_Invoked,'check_python_version','{path}'")
 
+    resolved = validate_path_within_project_folder(path)  # Ensure the path is within the project folder
+    if isinstance(resolved, str) and resolved.startswith("Error:"):
+        return resolved
+    
     local_env = get_python_environment()
-    if VIRTUAL_ENVIRONMENT:
-        try:
-            result = subprocess.run(["uv", "python", "--version"], capture_output=True, text=True, env=local_env)
-            return result.stdout.strip()
-        except Exception as e:
-            return f"Error: {e}"
-    return "Python virtual environment is not set up."
+    result = subprocess.run(["uv", "python", "--version"], capture_output=True, text=True, env=local_env)
+    return result.stdout.strip()
+
 
 @tool
 def setup_python_environment(path: str) -> str:
     """Setup the Python environment for the specified virtual environment."""
-    global VIRTUAL_ENVIRONMENT
     logger.info(f"Tool_Invoked,'setup_python_environment','{path}'")
 
+    resolved = validate_path_within_project_folder(path)  # Ensure the path is within the project folder
+    if isinstance(resolved, str) and resolved.startswith("Error:"):
+        return resolved
+
     local_env = get_python_environment()
-    try:
-        result = subprocess.run(["uv", "venv"], capture_output=True, text=True, env=local_env)
-        if result.returncode == 0:
-            VIRTUAL_ENVIRONMENT = True
-        return result.stdout.strip()
-    except Exception as e:
-        return f"Error: {e}"
+    result = subprocess.run(["uv", "venv"], capture_output=True, text=True, env=local_env)
+    return result.stdout.strip()
 
 @tool
 def add_python_package(package_name: str) -> str:
     """Add a package to the specified uv virtual environment."""
-    global VIRTUAL_ENVIRONMENT
     logger.info(f"Tool_Invoked,'add_python_package','{package_name}'")
 
     local_env = get_python_environment()
-    
-    if VIRTUAL_ENVIRONMENT:
-        try:
-            result = subprocess.run(["uv", "add", package_name], capture_output=True, text=True, env=local_env)
-            return result.stdout.strip()
-        except Exception as e:
-            return f"Error: {e}"
-    return "Python virtual environment is not set up."
+    result = subprocess.run(["uv", "add", package_name], capture_output=True, text=True, env=local_env)
+    return result.stdout.strip()
 
 @tool
 def run_python_script(script_path: str) -> str:
     """Run a Python script in the specified uv virtual environment."""
-    global VIRTUAL_ENVIRONMENT
     logger.info(f"Tool_Invoked,'run_python_script','{script_path}'")
 
     local_env = get_python_environment()
-    if VIRTUAL_ENVIRONMENT:
-        # Validate the script path stays within PROJECT_FOLDER
-        resolved = validate_path_within_project_folder(script_path)
-        if isinstance(resolved, str) and resolved.startswith("Error:"):
-            return resolved
+    # Validate the script path stays within PROJECT_FOLDER
+    resolved = validate_path_within_project_folder(script_path)
+    if isinstance(resolved, str) and resolved.startswith("Error:"):
+        return resolved
 
-        try:
-            result = subprocess.run(
-                ["uv", "run", resolved],
-                capture_output=True, text=True, env=local_env
-            )
-            return result.stdout.strip()
-        except Exception as e:
-            return f"Error: {e}"
-    return "Python virtual environment is not set up."
+    result = subprocess.run(
+        ["uv", "run", resolved],
+        capture_output=True, text=True, env=local_env
+    )
+    return result.stdout.strip()

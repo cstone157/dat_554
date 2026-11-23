@@ -10,10 +10,10 @@ import traceback
 from dotenv import load_dotenv
 
 from utils.tools import update_project_folder
-from utils.graph import generate_graph
+from utils.graph import generate_graph, generate_code_test_graph
 from utils.llm import get_llm, update_llm_config
 from utils.logging import setup_global_logging, set_global_agent_id, add_file_handler
-from utils.state import AgentState
+from utils.state import AgentState, Task
 
 logger = logging.getLogger(__name__)
 
@@ -88,12 +88,55 @@ def main():
     except Exception as e:
         logger.error(f"Workflow,'ERROR','{e}'")
         traceback.print_exc()
+        logger.error(f"State at error: {initial_state}")
         
         # 2. Inspect the partial response and token usage that caused the cutoff
         if e.completion:
             print("Token usage:", e.completion.usage)
             print("Partial content:", e.completion.choices[0].message.content)
 
+    # add_file_handler("./workflow.log") # DELETE ME: For testing, write logs to current directory
+    # task_msgs = [
+    #     ("REPO-01", "Create standard Python project layout (`src/`, `tests/`, `docs/`, `scripts/`) and initialize version control."),
+    #     ("GDC-001", "Set up Python project scaffold with `pyproject.toml`, source layout (`src/geodistance/`), test directory, and dependency management."),
+    #     ("T1.2", "Verify Python 3.7+ runtime compatibility and ensure no external dependencies are required."),
+    #     ("T1.1", "Create Git repository, establish directory layout (`app/`, `app/services/`, `app/templates/`, `data/`, `tests/`), and initialize `.gitignore` for Python/Docker artifacts."),
+    #     ("BE-01", "Create `app.py` with Flask initialization, static/template folder configuration, and root route."),
+    #     ("INIT-01", "Create Git repository, establish main/develop branches, and configure branch protection rules."),
+    #     ("T-01", "Create project skeleton with standard directories (src/, tests/, configs/, docs/, proto/). Add pyproject.toml, .gitignore, and README template."),
+    #     ("T-01", "Set up project structure, configure Poetry for dependency management, and establish CI/CD pipeline skeleton."),
+    #     ("T1.1", "Set up Python project scaffolding with `pyproject.toml`, `src/csv_validator/`, `tests/`, and `docs/` directories."),
+    #     ("T1.1", "Initialize repository, configure Python environment (uv/poetry), add linting/formatting (ruff/black), type checking (mypy), and CI pipeline skeleton."),
+    #     ("T-01", "Set up project structure, linting, type checking (mypy), and CI pipeline for automated builds/tests."),
+    # ]
+    # state_list = []
+    # i = 0
+    # for t in task_msgs:
+    #     state_list.append(AgentState(
+    #         user_request="Create a python project to read in a CSV file and calculate the distance between two geographic coordinates.",
+    #         project_folder=f"tmp/project_{i}",
+    #         agent_id=str(uuid.uuid4())[:8],
+    #         skip_user_prompt=False,
+    #         current_task_id=t[0],
+    #         tasks=[Task(id=t[0], description=t[1], title=t[1])],
+    #     ))
+    #     i += 1
+
+    # graph = generate_code_test_graph()
+    # for state in state_list:
+    #     set_global_agent_id(state["agent_id"])
+    #     update_project_folder(state["project_folder"])
+    #     os.makedirs(state["project_folder"], exist_ok=True)
+    #     try:
+    #         logger.info(f"Workflow,'START','{state['agent_id']}'")
+    #         result = graph.invoke(state)
+    #         logger.info(f"Workflow,'END','{result}'")
+    #     except Exception as e:
+    #         logger.error(f"Workflow,'ERROR','{e}'")
+    #         traceback.print_exc()
+    #         if e.completion:
+    #             print("Token usage:", e.completion.usage)
+    #             print("Partial content:", e.completion.choices[0].message.content)
 
 
 if __name__ == "__main__":

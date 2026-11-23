@@ -9,6 +9,7 @@ from .state import AgentState
 
 logger = logging.getLogger(__name__)
 
+
 def generate_graph():
     """
     Generate a state graph for the agent.
@@ -31,10 +32,8 @@ def generate_graph():
     graph_builder.add_edge("planner", "router")
     graph_builder.add_edge("tasker", "router")
     graph_builder.add_edge("coder", "router")
-    # graph_builder.add_edge("evaluator", END)
     graph_builder.add_edge("evaluator", "router")
-    graph_builder.add_edge("final_test", END)
-    # graph_builder.add_edge("final_test", "router")
+    graph_builder.add_edge("final_test", "router")
     
     # Add conditional edges
     graph_builder.add_conditional_edges(
@@ -50,7 +49,32 @@ def generate_graph():
         }
     )
 
+    # Build the final graph from the builder
+    graph = graph_builder.compile()
 
+    return graph
+
+
+def generate_code_test_graph():
+    """
+    Generate a state graph for the code testing agent.
+
+    Returns:
+        A StateGraph instance representing the code testing agent's state transitions.
+    """
+    graph_builder = StateGraph(AgentState)
+    graph_builder.add_node("coder", coder_node)
+    graph_builder.add_node("evaluator", evaluator_node)
+    graph_builder.add_node("final_test", final_test_node)
+    
+    # Set entry point
+    graph_builder.set_entry_point("coder")
+
+    # Add edges between nodes
+    graph_builder.add_edge("coder", "evaluator")
+    graph_builder.add_edge("evaluator", "final_test")
+    graph_builder.add_edge("final_test", END)
+    
     # Build the final graph from the builder
     graph = graph_builder.compile()
 
