@@ -9,12 +9,12 @@ PROJ_PATH="tmp"
 #     PROJ_PATH="$(cd -- "$PROJ_PATH" && pwd)"
 # fi
 
-count=3
+count=5
 
 prompts=(
-    # "Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula."
-    # "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another."
-    # "Write a function that takes a file path and checks if the contents are formatted as a valid CSV."
+    "Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula."
+    "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another."
+    "Write a function that takes a file path and checks if the contents are formatted as a valid CSV."
     "How do I write a script to verify that an uploaded file is actually a properly structured CSV and not corrupted?"
     "Create a quick helper function that returns True if a file is a valid CSV and False otherwise."
     "Write a Python function using the built-in csv module to check if a file's contents are validly formatted."
