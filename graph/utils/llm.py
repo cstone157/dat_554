@@ -1,5 +1,5 @@
-import os
 import logging
+import os
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -14,6 +14,7 @@ LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL_NAME = os.environ.get("LLM_MODEL_NAME", "qwen3.6")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 LLM_TEMPERATURE = os.environ.get("LLM_TEMPERATURE", 0.2)
+LLM_TIMEOUT = os.environ.get("LLM_TIMEOUT", 60)  # Timeout in seconds
 
 OPEN_AI = None
 
@@ -28,9 +29,12 @@ def get_llm_config():
         "model_name": LLM_MODEL_NAME,
         "api_key": LLM_API_KEY,
         "temperature": LLM_TEMPERATURE,
+        "timeout": LLM_TIMEOUT,
     }
 
-def update_llm_config(base_url=None, model_name=None, api_key=None, temperature=None): 
+def update_llm_config(
+        base_url=None, model_name=None, api_key=None, temperature=None, timeout=None
+    ): 
     """
     Update the LLM configuration with the provided values.
 
@@ -39,6 +43,7 @@ def update_llm_config(base_url=None, model_name=None, api_key=None, temperature=
         model_name (str, optional): The name of the LLM model.
         api_key (str, optional): The API key for accessing the LLM service.
         temperature (float, optional): The temperature setting for the LLM.
+        timeout (int, optional): The timeout setting for the LLM.
     """
     global LLM_BASE_URL, LLM_MODEL_NAME, LLM_API_KEY, LLM_TEMPERATURE, OPEN_AI
     if base_url is not None:
@@ -49,12 +54,15 @@ def update_llm_config(base_url=None, model_name=None, api_key=None, temperature=
         LLM_API_KEY = api_key
     if temperature is not None:
         LLM_TEMPERATURE = temperature
+    if timeout is not None:
+        LLM_TIMEOUT = timeout
 
     OPEN_AI = ChatOpenAI(
         model=LLM_MODEL_NAME,
         temperature=LLM_TEMPERATURE,
         api_key=LLM_API_KEY,
         base_url=LLM_BASE_URL,
+        timeout=LLM_TIMEOUT,
     )
     return OPEN_AI
 
@@ -77,6 +85,7 @@ def get_llm(temperature=None):
             temperature=llm_config["temperature"],
             api_key=llm_config["api_key"],
             base_url=llm_config["base_url"],
+            timeout=llm_config["timeout"],
         )
     if OPEN_AI is None:
         return update_llm_config()

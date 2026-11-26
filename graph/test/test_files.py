@@ -1,16 +1,13 @@
 """Tests for graph/utils/tools/files.py — all file-writing tools."""
 
-import os
-import textwrap
-from pathlib import Path
 
 import pytest
 
 # Import the module under test so we can control PROJECT_FOLDER
 from graph.utils.tools.files import (
+    create_directory,
     save_file,
     validate_path_within_project_folder,
-    create_directory,
 )
 
 
@@ -67,7 +64,7 @@ class TestSaveFile:
         monkeypatch.setattr(
             "graph.utils.tools.files.PROJECT_FOLDER", str(tmp_path)
         )
-        result = save_file("nested/file.txt", "ok")
+        save_file("nested/file.txt", "ok")
         assert (tmp_path / "nested" / "file.txt").read_text() == "ok"
 
 
@@ -197,5 +194,5 @@ class TestCreateDirectory:
         monkeypatch.setattr(
             "graph.utils.tools.files.PROJECT_FOLDER", str(tmp_path)
         )
-        result = create_directory.func("./dot_dir")
+        create_directory.func("./dot_dir")
         assert (tmp_path / "dot_dir").is_dir()

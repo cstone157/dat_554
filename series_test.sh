@@ -9,7 +9,7 @@ PROJ_PATH="tmp"
 #     PROJ_PATH="$(cd -- "$PROJ_PATH" && pwd)"
 # fi
 
-count=5
+count=8
 
 prompts=(
     "Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula."
@@ -20,7 +20,6 @@ prompts=(
     "Write a Python function using the built-in csv module to check if a file's contents are validly formatted."
     "Give me a Python function that opens a file, reads its contents, and validates that every row has the exact same number of columns."
     "Write a function in Python that checks if a file is a valid CSV, making sure to catch any exceptions if the file is empty, missing, or malformed."
-
 )
 
 # cd "$script_dir"

@@ -1,23 +1,32 @@
 import logging
-from typing import List
 import traceback
 
-from pydantic import BaseModel
-from langchain_openai import ChatOpenAI
-
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_openai.chat_models.base import OpenAITimeoutError
 
-from ..state import AgentState, Task
 from ..llm import get_llm
-from ..tools import create_file, read_file, list_files, insert_into_file, append_to_file, \
-    update_file, check_python_version, setup_python_environment, add_python_package, \
-    run_python_script, create_directory, setup_git_repository
+from ..state import AgentState
+from ..tools import (
+    add_python_package,
+    append_to_file,
+    check_python_version,
+    create_directory,
+    create_file,
+    insert_into_file,
+    list_files,
+    read_file,
+    run_python_script,
+    setup_git_repository,
+    setup_python_environment,
+    update_file,
+)
 
 logger = logging.getLogger(__name__)
 
 def coder_node(state: AgentState):
-    from ..tools.files import get_project_folder
     import os
+
+    from ..tools.files import get_project_folder
 
     # Get the current task and its description
     current_task_id = state["current_task_id"]
@@ -65,79 +74,86 @@ def coder_node(state: AgentState):
         run_python_script, create_directory, setup_git_repository
     ])
 
+    retries = 0
     # Invoke the LLM with the conversation
     while True:
         logger.info(f"Agent_Working,'coder_node','Calling LLM {conversation[-1].content.split('\n')[0]}'")
-        response = llm.invoke(conversation)
+        try:
+            response = llm.invoke(conversation)
+            conversation.append(response)
 
-        if not response.tool_calls:
-            break
-        conversation.append(response)
+            # Track file paths touched by this batch so we can sync them to workspace afterward
+            touched_files: set[str] = set()
 
-        # Track file paths touched by this batch so we can sync them to workspace afterward
-        touched_files: set[str] = set()
-
-        for tool_call in response.tool_calls:
-            tool_name = tool_call["name"]
-            tool = {
-                "create_file": create_file,
-                "read_file": read_file,
-                "list_files": list_files,
-                "insert_into_file": insert_into_file,
-                "append_to_file": append_to_file,
-                "update_file": update_file,
-                "check_python_version": check_python_version,
-                "setup_python_environment": setup_python_environment,
-                "add_python_package": add_python_package,
-                "run_python_script": run_python_script,
-                "create_directory": create_directory,
-                "setup_git_repository": setup_git_repository
-            }[tool_name]
-            try:
+            for tool_call in response.tool_calls:
+                tool_name = tool_call["name"]
+                tool = {
+                    "create_file": create_file,
+                    "read_file": read_file,
+                    "list_files": list_files,
+                    "insert_into_file": insert_into_file,
+                    "append_to_file": append_to_file,
+                    "update_file": update_file,
+                    "check_python_version": check_python_version,
+                    "setup_python_environment": setup_python_environment,
+                    "add_python_package": add_python_package,
+                    "run_python_script": run_python_script,
+                    "create_directory": create_directory,
+                    "setup_git_repository": setup_git_repository
+                }[tool_name]
                 try:
-                    result = tool.invoke(tool_call["args"])
+                    try:
+                        result = tool.invoke(tool_call["args"])
 
-                    # Track assigned files and touched files on disk
-                    fp = tool_call["args"].get("file_path")
+                        # Track assigned files and touched files on disk
+                        fp = tool_call["args"].get("file_path")
 
-                    if fp:
-                        if fp not in current_task.assigned_files:
-                            current_task.assigned_files.append(fp)
-                        if tool_name in (
-                            "create_file", "read_file", "list_files",
-                            "insert_into_file", "append_to_file", "update_file"
-                        ):
-                            touched_files.add(fp)
+                        if fp:
+                            if fp not in current_task.assigned_files:
+                                current_task.assigned_files.append(fp)
+                            if tool_name in (
+                                "create_file", "read_file", "list_files",
+                                "insert_into_file", "append_to_file", "update_file"
+                            ):
+                                touched_files.add(fp)
 
-                    # For create/update, the content is directly available from args
-                    if tool_name == "create_file":
-                        workspace[fp] = tool_call["args"].get("content", "")
-                    elif tool_name == "update_file":
-                        workspace[fp] = tool_call["args"].get("content", "")
+                        # For create/update, the content is directly available from args
+                        if tool_name == "create_file" or tool_name == "update_file":
+                            workspace[fp] = tool_call["args"].get("content", "")
 
-                    conversation.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
+                        conversation.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
+                    except Exception as e:
+                        fp = None
+                        logger.error(f"Tool_Invoked, 'tool_call', '{e}'")
+                        conversation.append(ToolMessage(content=f"Error occurred while invoking tool: {e}", tool_call_id=tool_call["id"]))
+
                 except Exception as e:
-                    fp = None
-                    logger.error(f"Tool_Invoked, 'tool_call', '{e}'")
-                    conversation.append(ToolMessage(content=f"Error occurred while invoking tool: {e}", tool_call_id=tool_call["id"]))
+                    trace_str = traceback.format_exc()
+                    logger.error(f"Tool_Invoked, 'tool_call', 'tool call failed: {e}\n{"\\n".join(trace_str.split('\n'))}'")
+                    conversation.append(ToolMessage(content=f"Tool call failed: {e}\n{trace_str}", tool_call_id=tool_call["id"]))
 
-            except Exception as e:
-                trace_str = traceback.format_exc()
-                logger.error(f"Tool_Invoked, 'tool_call', 'tool call failed: {e}\n{"\\n".join(trace_str.split('\n'))}'")
-                conversation.append(ToolMessage(content=f"Tool call failed: {e}\n{trace_str}", tool_call_id=tool_call["id"]))
+            # After all tools in the batch have executed on disk, sync touched files from disk into workspace.
+            # This covers reads, inserts, appends, and any files whose state changed but wasn't captured above.
+            if project_folder:
+                for rel_path in touched_files:
+                    full_path = os.path.join(project_folder, rel_path)
+                    try:
+                        with open(full_path, "r") as f:
+                            workspace[rel_path] = f.read()
+                    except Exception:
+                        pass
+        except OpenAITimeoutError:
+            logger.error(f"Agent_Error,'coder_node','LLM invocation timed out'")
+            retries += 1
+            if retries >= state.get("max_retries", 5):
+                current_task.status = "failed"
+                raise RuntimeError(f"LLM invocation timed out after {retries} retries.")
+            logger.info(f"Agent_Retrying,'coder_node','Retrying LLM invocation ({retries}/{state.get('max_retries', 5)})'")
+            continue
+            
 
-        # After all tools in the batch have executed on disk, sync touched files from disk into workspace.
-        # This covers reads, inserts, appends, and any files whose state changed but wasn't captured above.
-        if project_folder:
-            for rel_path in touched_files:
-                full_path = os.path.join(project_folder, rel_path)
-                try:
-                    with open(full_path, "r") as f:
-                        workspace[rel_path] = f.read()
-                except Exception:
-                    pass
 
-    logger.info(f"Agent_Resolved,'coder_node',''")
+    logger.info("Agent_Resolved,'coder_node',''")
     current_task.status = "coded"
     return {
         "workspace": workspace,

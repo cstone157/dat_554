@@ -4,12 +4,11 @@ from unittest.mock import patch
 
 import pytest
 
+import graph.utils.tools.environment as env_module
+import graph.utils.tools.files as files_module
 from graph.utils.tools.environment import (
-    ENVIRONMENT_VARIABLES,
     get_python_environment,
 )
-import graph.utils.tools.files as files_module
-import graph.utils.tools.environment as env_module
 
 
 @pytest.fixture(autouse=True)

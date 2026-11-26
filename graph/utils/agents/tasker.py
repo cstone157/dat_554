@@ -1,13 +1,10 @@
 import logging
-from typing import List
-
-from pydantic import BaseModel
-from langchain_openai import ChatOpenAI
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from pydantic import BaseModel
 
-from ..state import AgentState, Task
 from ..llm import get_llm
+from ..state import AgentState, Task
 from ..tools import save_file
 
 logger = logging.getLogger(__name__)
@@ -17,7 +14,7 @@ PROMPT = "Decompose this specification into atomic tasks:\n{project_specificatio
 
 def tasker_node(state: AgentState):
     class TaskList(BaseModel):
-        tasks: List[Task]
+        tasks: list[Task]
 
     logger.info(f"Agent_Invoked,'tasker_node','{state.get('project_specification', '').split('\n')[0]}'")
 
@@ -28,5 +25,5 @@ def tasker_node(state: AgentState):
     # Save the task list to the doc folder
     save_file('doc/Tasks.md', "\n".join([f"- {task.id}: {task.description}" for task in result.tasks]))
 
-    logger.info(f"Agent_Resolved,'tasker_node',''")
+    logger.info("Agent_Resolved,'tasker_node',''")
     return {"tasks": result.tasks}

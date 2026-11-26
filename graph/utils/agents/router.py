@@ -1,14 +1,12 @@
 import json
-from typing import Literal, Optional
-
 import logging
+from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
-from ..state import AgentState
 from ..llm import get_llm
+from ..state import AgentState
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +15,7 @@ class RouterDecision(BaseModel):
         description="The target worker to route to next."
     )
     reasoning: str = Field(description="System diagnostic reasoning for this routing decision.")
-    current_task_id: Optional[str] = Field(None, description="Selects or updates the current task ID to execute.")
+    current_task_id: str | None = Field(None, description="Selects or updates the current task ID to execute.")
 
 ROUTER_SYSTEM_PROMPT = """You are the Lead Systems Architect and Routing Supervisor for an automated software engineering platform.
 Evaluate the current system state and route control cleanly:
@@ -33,7 +31,7 @@ Evaluate the current system state and route control cleanly:
 """
 
 def router_node(state: AgentState):
-    logger.info(f"Agent_Invoked,'router_node',''")
+    logger.info("Agent_Invoked,'router_node',''")
 
     # print(state)
 

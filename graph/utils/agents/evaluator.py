@@ -1,12 +1,11 @@
-from typing import List, Literal, Optional
-
 import logging
+from typing import Literal
 
-from pydantic import BaseModel, Field
 from langchain_core.messages import HumanMessage, SystemMessage
+from pydantic import BaseModel, Field
 
-from ..state import AgentState, Issue
 from ..llm import get_llm
+from ..state import AgentState, Issue
 from ..tools import linter_tool
 
 logger = logging.getLogger(__name__)
@@ -16,7 +15,7 @@ class EvaluatorDecision(BaseModel):
     status: Literal["PASSED", "FAILED"] = Field(
         description="PASSED if there are no issues; FAILED if code needs correction."
     )
-    issues: List[Issue] = Field(
+    issues: list[Issue] = Field(
         default_factory=list,
         description="Collection of issues found in the code. Empty when status is PASSED."
     )
@@ -32,7 +31,7 @@ Rules:
 
 
 def evaluator_node(state: AgentState):
-    logger.info(f"Agent_Invoked,'evaluator_node',''")
+    logger.info("Agent_Invoked,'evaluator_node',''")
 
     code_content = state.get("workspace", {}).get("main.py", "")
     linter_result = linter_tool.invoke({"file_path": "main.py", "code": code_content})
@@ -57,7 +56,7 @@ def evaluator_node(state: AgentState):
             "issues": decision.issues,
         }
 
-    logger.info(f"Agent_Resolved,'evaluator_node','PASSED'")
+    logger.info("Agent_Resolved,'evaluator_node','PASSED'")
     return {
         "evaluation_passed": True,
         "issues": [],

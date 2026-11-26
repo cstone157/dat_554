@@ -2,10 +2,9 @@ import logging
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from ..tools import save_file
-
-from ..state import AgentState
 from ..llm import get_llm
+from ..state import AgentState
+from ..tools import save_file
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +23,7 @@ def planner_node(state: AgentState):
     # Save the project specification to the doc folder
     save_file('doc/Plan.md', res.content)
     
-    logger.info(f"Agent_Resolved,'planner_node',''")
+    logger.info("Agent_Resolved,'planner_node',''")
     return {
         "project_specification": res.content,
         "issues": []
