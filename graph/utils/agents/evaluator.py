@@ -2,6 +2,7 @@ import logging
 from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai.chat_models.base import OpenAITimeoutError
 from pydantic import BaseModel, Field
 
 from ..llm import get_llm
@@ -44,20 +45,29 @@ def evaluator_node(state: AgentState):
     )
 
     llm = get_llm().with_structured_output(EvaluatorDecision)
-    decision: EvaluatorDecision = llm.invoke([
-        SystemMessage(content=SYSTEM_PROMPT),
-        HumanMessage(content=user_prompt),
-    ])
+    retries = 0
+    while True:
+        try:
+            decision: EvaluatorDecision = llm.invoke([
+                SystemMessage(content=SYSTEM_PROMPT),
+                HumanMessage(content=user_prompt),
+            ])
 
-    if decision.status == "FAILED" and decision.issues:
-        logger.info(f"Agent_Resolved,'evaluator_node','{len(decision.issues)} issue(s) found'")
-        return {
-            "evaluation_passed": False,
-            "issues": decision.issues,
-        }
+            if decision.status == "FAILED" and decision.issues:
+                logger.info(f"Agent_Resolved,'evaluator_node','{len(decision.issues)} issue(s) found'")
+                return {
+                    "evaluation_passed": False,
+                    "issues": decision.issues,
+                }
 
-    logger.info("Agent_Resolved,'evaluator_node','PASSED'")
-    return {
-        "evaluation_passed": True,
-        "issues": [],
-    }
+            logger.info("Agent_Resolved,'evaluator_node','PASSED'")
+            return {
+                "evaluation_passed": True,
+                "issues": [],
+            }
+        except OpenAITimeoutError as e:
+            logger.error(f"Agent_Error,'evaluator_node','LLM invocation timed out'")
+            retries += 1
+            if retries >= state.get("max_retries", 5):
+                raise RuntimeError(f"LLM invocation timed out after {retries} retries.")
+            logger.info(f"Agent_Retrying,'evaluator_node','Retrying LLM invocation ({retries}/{state.get('max_retries', 5)})'")

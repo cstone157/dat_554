@@ -45,7 +45,7 @@ def update_llm_config(
         temperature (float, optional): The temperature setting for the LLM.
         timeout (int, optional): The timeout setting for the LLM.
     """
-    global LLM_BASE_URL, LLM_MODEL_NAME, LLM_API_KEY, LLM_TEMPERATURE, OPEN_AI
+    global LLM_BASE_URL, LLM_MODEL_NAME, LLM_API_KEY, LLM_TEMPERATURE, OPEN_AI, LLM_TIMEOUT
     if base_url is not None:
         LLM_BASE_URL = base_url
     if model_name is not None:

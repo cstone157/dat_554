@@ -3,6 +3,8 @@ import logging
 from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai.chat_models.base import OpenAITimeoutError
+
 from pydantic import BaseModel, Field
 
 from ..llm import get_llm
@@ -53,16 +55,25 @@ def router_node(state: AgentState):
         "orchestration_log": state.get("orchestration_log", [])
     }
 
-    decision: RouterDecision = llm.invoke([
-        SystemMessage(content=ROUTER_SYSTEM_PROMPT),
-        HumanMessage(content=f"System Snapshot:\n{json.dumps(summary, indent=2)}")
-    ])
-    
-    logger.info(f"Agent_Resolved,'router_node','{decision.next_node} becasuse {decision.reasoning.split('\n')[0]}'")
-    return {
-        "next_node": decision.next_node,
-        "current_task_id": decision.current_task_id or state.get("current_task_id"),
-        "orchestration_log": state.get("orchestration_log", []) + [f"Iteration {state.get('iteration_count', 0)}: Routed to {decision.next_node} - {decision.reasoning.splitlines()[0]}"],
-        # "current_issue_id": decision.current_issue_id or None,
-        "iteration_count": state.get("iteration_count", 0) + 1
-    }
+    retries = 0
+    while True:
+        try:
+            decision: RouterDecision = llm.invoke([
+                SystemMessage(content=ROUTER_SYSTEM_PROMPT),
+                HumanMessage(content=f"System Snapshot:\n{json.dumps(summary, indent=2)}")
+            ])
+            
+            logger.info(f"Agent_Resolved,'router_node','{decision.next_node} becasuse {decision.reasoning.split('\n')[0]}'")
+            return {
+                "next_node": decision.next_node,
+                "current_task_id": decision.current_task_id or state.get("current_task_id"),
+                "orchestration_log": state.get("orchestration_log", []) + [f"Iteration {state.get('iteration_count', 0)}: Routed to {decision.next_node} - {decision.reasoning.splitlines()[0]}"],
+                # "current_issue_id": decision.current_issue_id or None,
+                "iteration_count": state.get("iteration_count", 0) + 1
+            }
+        except OpenAITimeoutError:
+            logger.error(f"Agent_Error,'router_node','LLM invocation timed out'")
+            retries += 1
+            if retries >= state.get("max_retries", 5):
+                raise RuntimeError(f"LLM invocation timed out after {retries} retries.")
+            logger.info(f"Agent_Retrying,'router_node','Retrying LLM invocation ({retries}/{state.get('max_retries', 5)})'")

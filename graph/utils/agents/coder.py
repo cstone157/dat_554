@@ -142,6 +142,15 @@ def coder_node(state: AgentState):
                             workspace[rel_path] = f.read()
                     except Exception:
                         pass
+
+            logger.info("Agent_Resolved,'coder_node',''")
+            current_task.status = "coded"
+            return {
+                "workspace": workspace,
+                "evaluation_passed": False  # Reset gate for Evaluator
+            }
+
+        # If the LLM invocation times out, retry up to max_retries times before failing the task
         except OpenAITimeoutError:
             logger.error(f"Agent_Error,'coder_node','LLM invocation timed out'")
             retries += 1
@@ -153,9 +162,3 @@ def coder_node(state: AgentState):
             
 
 
-    logger.info("Agent_Resolved,'coder_node',''")
-    current_task.status = "coded"
-    return {
-        "workspace": workspace,
-        "evaluation_passed": False  # Reset gate for Evaluator
-    }
