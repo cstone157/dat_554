@@ -40,8 +40,8 @@ def router_node(state: AgentState):
     llm = get_llm().with_structured_output(RouterDecision)
 
     # Delete ME: For debugging, print the current state tasks and issues
-    print("Current state tasks:", [t.dict() for t in state.get("tasks", [])])
-    print("Current state issues:", [i.dict() for i in state.get("issues", [])])
+    # print("Current state tasks:", [t.dict() for t in state.get("tasks", [])])
+    # print("Current state issues:", [i.dict() for i in state.get("issues", [])])
     
     # State projection for token management
     summary = {

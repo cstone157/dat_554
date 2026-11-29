@@ -53,13 +53,37 @@ def evaluator_node(state: AgentState):
                 HumanMessage(content=user_prompt),
             ])
 
-            if decision.status == "FAILED" and decision.issues:
+            if decision.status == "FAILED":
                 logger.info(f"Agent_Resolved,'evaluator_node','{len(decision.issues)} issue(s) found'")
+
+                # Append new issues to existing issues in the state
+                existing_issues = list(state.get("issues", []) or [])
+                existing_issues.extend(decision.issues)
+
+                # Review the tasks and associate issues with their respective task IDs if possible
+                for issue in existing_issues:
+                    if not issue.task_id:
+                        # Attempt to associate the issue with a task based on description or other heuristics
+                        for task in state.get("tasks", []):
+                            if task.title in issue.description or task.id in issue.description:
+                                issue.task_id = task.id
+                                break
+
+                # Review the tasks and update their status based on the issues found
+                for task in state.get("tasks", []):
+                    task_issues = [issue for issue in existing_issues if issue.task_id == task.id]
+                    if task_issues:
+                        task.status = "failed"
+                    else:
+                        task.status = "completed"
+
+                # Return the updated state with issues and evaluation result
                 return {
                     "evaluation_passed": False,
-                    "issues": decision.issues,
+                    "issues": existing_issues,
                 }
 
+            # If no issues were found, return a successful evaluation result
             logger.info("Agent_Resolved,'evaluator_node','PASSED'")
             return {
                 "evaluation_passed": True,

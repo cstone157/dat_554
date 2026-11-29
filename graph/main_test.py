@@ -52,13 +52,14 @@ def main():
 
     prompts = (
         "Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",
-        "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",
-        "Make a simple Python script that calculates the distance between two geographic coordinates.",
-        "Build a python command-line tool for calculating geographic distances.",
-        "Create a command-line interface for calculating geographic distances, the command should allow users to specify the coordinates and select the operation to perform."
+        # "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",
+        # "Make a simple Python script that calculates the distance between two geographic coordinates.",
+        # "Build a python command-line tool for calculating geographic distances.",
+        # "Create a command-line interface for calculating geographic distances, the command should allow users to specify the coordinates and select the operation to perform."
     )
     temperatures = [
-        .1, .11, .2, .21, .3, .31, .4, .41, .5, .51, .9, .91
+        .1, .2
+        # .1, .11, .2, .21, .3, .31, .4, .41, .5, .51, .9, .91
     ]
     p = 0
     t = 0
@@ -96,12 +97,19 @@ def main():
         try:
             logger.info(f"Workflow,'START','Prompt: {prompts[p]}', 'Temperature: {temperatures[t]}'")
             result = graph.invoke(initial_state)
-            logger.info(f"Workflow,'END','{result}'")
+            logger.info(f"Workflow,'END',''")
+
+            with open(f"{project_folder}/final_state.json", "w") as f:
+                f.write(result.json(indent=4))
         except Exception as e:
             logger.error(f"Workflow,'ERROR','{e}'")
             traceback.print_exc()
-            logger.error(f"State at error: {initial_state}")
 
+            with open(f"{project_folder}/final_state.json", "w") as f:
+                f.write(json.dumps(initial_state.dict(), indent=4))
+            with open(f"{project_folder}/error.log", "w") as f:
+                f.write(traceback.format_exc())
+                
             if hasattr(e, 'completion') and e.completion is not None:
                 print("Token usage:", e.completion.usage)
                 print("Partial content:", e.completion.choices[0].message.content)
