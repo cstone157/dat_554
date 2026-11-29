@@ -3,9 +3,8 @@
 
 import argparse
 import logging
+import json
 import os
-import threading
-import time
 import traceback
 import uuid
 
@@ -106,7 +105,7 @@ def main():
             traceback.print_exc()
 
             with open(f"{project_folder}/final_state.json", "w") as f:
-                f.write(json.dumps(initial_state.dict(), indent=4))
+                json.dump(initial_state, f, indent=4)
             with open(f"{project_folder}/error.log", "w") as f:
                 f.write(traceback.format_exc())
                 
