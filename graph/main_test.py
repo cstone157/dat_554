@@ -51,13 +51,13 @@ def main():
 
     prompts = (
         "Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",
-        # "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",
+        "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",
         # "Make a simple Python script that calculates the distance between two geographic coordinates.",
         # "Build a python command-line tool for calculating geographic distances.",
         # "Create a command-line interface for calculating geographic distances, the command should allow users to specify the coordinates and select the operation to perform."
     )
     temperatures = [
-        .1, .2
+        .1, .11, .2, .22
         # .1, .11, .2, .21, .3, .31, .4, .41, .5, .51, .9, .91
     ]
     p = 0
@@ -99,7 +99,8 @@ def main():
             logger.info(f"Workflow,'END',''")
 
             with open(f"{project_folder}/final_state.json", "w") as f:
-                f.write(result.json(indent=4))
+                # f.write(result.json(indent=4))
+                json.dump(result, f, indent=4)
         except Exception as e:
             logger.error(f"Workflow,'ERROR','{e}'")
             traceback.print_exc()
