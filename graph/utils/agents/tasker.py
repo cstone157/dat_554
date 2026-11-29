@@ -27,7 +27,7 @@ def tasker_node(state: AgentState):
             result = llm.invoke([SystemMessage(content=SYSTEM_MESSAGE), HumanMessage(content=prompt)])
 
             # Save the task list to the doc folder
-            save_file('doc/Tasks.md', "\n".join([f"- {task.id}: {task.description}" for task in result.tasks]))
+            save_file('docs/Tasks.md', "\n".join([f"- {task.id}: {task.description}" for task in result.tasks]))
 
             logger.info("Agent_Resolved,'tasker_node',''")
             return {"tasks": result.tasks}

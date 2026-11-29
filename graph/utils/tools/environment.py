@@ -77,11 +77,16 @@ def run_python_script(script_path: str) -> str:
     local_env = get_python_environment()
     # Validate the script path stays within PROJECT_FOLDER
     resolved = validate_path_within_project_folder(script_path)
+    print(f"(run_python_script) Resolved script path: {resolved}")  # Debugging line
+
     if isinstance(resolved, str) and resolved.startswith("Error:"):
         return resolved
 
+    print(f"(run_python_script) Resolved script path: {resolved} (10)")  # Debugging line
     result = subprocess.run(
         ["uv", "run", resolved],
         capture_output=True, text=True, env=local_env
     )
+
+    print(f"(run_python_script) Subprocess result: {result.stdout.strip()}")  # Debugging line
     return result.stdout.strip()

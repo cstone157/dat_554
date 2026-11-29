@@ -1,12 +1,18 @@
+session_id,prompt,temperature,results,notes
+58ad27d6,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",".1","SUCCESS",""
+ede14964,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",".1","SUCCESS","Hallucinated when creating files, failed to pass conents."
+
+-- ++++++++++++++++++++++++++++++++++ OLD BELOW ++++++++++++++++++++++++++++++++++
+
 clear && export PROJ_PATH="tmp/p00" && mkdir $PROJ_PATH -p && python3 main.py -p $PROJ_PATH -s -u ""
 
-- 8272ffc9 : Write a python function that takes two parameters, a and b.  The function should calculate c, such that c^2 = a^2 + b^2.
-- 2f279bc2 : Write a python function to calculate the distance between two different sets of longitude and latitude.
-- 87c75d8d : Write a simple web server to host a static html page.
-- be12480e : Webserver that host a page containing the contents of a csv file converted into html table.
-- 5801baa6 : Write a simple web server to host a static html page, that displays fireworks using javascript.
-- 9bf1d02a : Build an application in python that is a grcp data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in the ADSB format.
-- 04e0a082 : Build an application in python that is a grcp data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in the ADSB format.
+-  : Write a python function that takes two parameters, a and b.  The function should calculate c, such that c^2 = a^2 + b^2.
+-  : Write a python function to calculate the distance between two different sets of longitude and latitude.
+-  : Write a simple web server to host a static html page.
+-  : Webserver that host a page containing the contents of a csv file converted into html table.
+-  : Write a simple web server to host a static html page, that displays fireworks using javascript.
+-  : Build an application in python that is a grcp data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in the ADSB format.
+-  : Build an application in python that is a grcp data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in the ADSB format.
 
 Basic & Casual (Language Unspecified)
 

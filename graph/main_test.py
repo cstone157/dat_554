@@ -51,14 +51,13 @@ def main():
 
     prompts = (
         "Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",
-        "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",
+        # "Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",
         # "Make a simple Python script that calculates the distance between two geographic coordinates.",
         # "Build a python command-line tool for calculating geographic distances.",
         # "Create a command-line interface for calculating geographic distances, the command should allow users to specify the coordinates and select the operation to perform."
     )
     temperatures = [
-        .1, .11, .2, .22
-        # .1, .11, .2, .21, .3, .31, .4, .41, .5, .51, .9, .91
+        .10, .15, .20, .25, .30, .35, # .40, .45, .50, .55, .60, .65, .70, .75, .80, .85, .90, .95
     ]
     p = 0
     t = 0
@@ -99,8 +98,32 @@ def main():
             logger.info(f"Workflow,'END',''")
 
             with open(f"{project_folder}/final_state.json", "w") as f:
+                str_result = "{"
+                for key, value in result.items():
+                    if isinstance(value, str):
+                        str_result += f'"{key}": "{value}", '
+                    elif isinstance(value, list):
+                        str_result += f'"{key}": '
+                        if value[0].__class__.__name__ == "Task":
+                            str_result += "["
+                            for task in value:
+                                str_result += f'{{"id": "{task.id}", "description": "{task.description}"}}, '
+                            str_result = str_result.rstrip(", ") + "], "
+                        elif value[0].__class__.__name__ == "Issue":
+                            str_result += "["
+                            for issue in value:
+                                str_result += f'{{"source_agent": "{issue.source_agent}", "severity": "{issue.severity}", "description": "{issue.description}"}}, '
+                            str_result = str_result.rstrip(", ") + "], "
+                        else:
+                            str_result += f"{value}, "
+                    else:
+                        str_result += f'"{key}": "{value}", '
+                str_result = str_result.rstrip(", ") + "}"
+                f.write(str_result)
+
                 # f.write(result.json(indent=4))
-                json.dump(result, f, indent=4)
+                # f.write(result.model_dump(mode="json"), indent=4)
+                # json.dump(result, f, indent=4)
         except Exception as e:
             logger.error(f"Workflow,'ERROR','{e}'")
             traceback.print_exc()

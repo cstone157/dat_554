@@ -25,7 +25,7 @@ def planner_node(state: AgentState):
             res = llm.invoke([SystemMessage(content=SYSTEM_MESSAGE), HumanMessage(content=prompt)])
 
             # Save the project specification to the doc folder
-            save_file('doc/Plan.md', res.content)
+            save_file('docs/Plan.md', res.content)
             
             logger.info("Agent_Resolved,'planner_node',''")
             return {
