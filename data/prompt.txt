@@ -1,6 +1,10 @@
 session_id,prompt,temperature,results,notes
-58ad27d6,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",".1","SUCCESS",""
-ede14964,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",".1","SUCCESS","Hallucinated when creating files, failed to pass conents."
+58ad27d6,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",.1,"SUCCESS",""
+ede14964,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",.1,"SUCCESS","Hallucinated when creating files, failed to pass conents."
+6cced353,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.,.1,"SUCCESS",""
+0b9bb8ae,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",.15,"SUCCESS",""
+
+,"",,"",""
 
 -- ++++++++++++++++++++++++++++++++++ OLD BELOW ++++++++++++++++++++++++++++++++++
 

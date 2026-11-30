@@ -85,7 +85,8 @@ def run_python_script(script_path: str) -> str:
     print(f"(run_python_script) Resolved script path: {resolved} (10)")  # Debugging line
     result = subprocess.run(
         ["uv", "run", resolved],
-        capture_output=True, text=True, env=local_env
+        capture_output=True, text=True, env=local_env,
+        timeout=60  # Set a timeout of 60 seconds for the script execution
     )
 
     print(f"(run_python_script) Subprocess result: {result.stdout.strip()}")  # Debugging line
