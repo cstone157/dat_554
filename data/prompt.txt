@@ -3,6 +3,8 @@ session_id,prompt,temperature,results,notes
 ede14964,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",.1,"SUCCESS","Hallucinated when creating files, failed to pass conents."
 6cced353,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.,.1,"SUCCESS",""
 0b9bb8ae,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",.15,"SUCCESS",""
+1b3a1e74,"Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",.1,"HALLUCINATION","Didn't create a funtion or library to calculate the distance of coordinates, instead wrote function for string manipulation."
+
 
 ,"",,"",""
 
