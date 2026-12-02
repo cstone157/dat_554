@@ -5,13 +5,14 @@ import argparse
 import logging
 import json
 import os
+import shutil
 import traceback
 import uuid
 
 from dotenv import load_dotenv
 from utils.graph import generate_graph
 from utils.llm import get_llm
-from utils.logging import add_file_handler, set_global_agent_id, setup_global_logging
+from utils.logging import add_file_handler, set_global_agent_id, setup_global_logging, remove_file_handler
 from utils.state import AgentState
 from utils.tools import update_project_folder
 
@@ -57,8 +58,7 @@ def main():
         "Create a command-line interface for calculating geographic distances, the command should allow users to specify the coordinates and select the operation to perform."
     )
     temperatures = [
-        # .10, .15, .20, .25, .30, .35, # .40, .45, .50, .55, .60, .65, .70, .75, .80, .85, .90, .95
-        .10, .20, .40, .50
+        0.01, 0.05, 0.10, 0.15, 0.20, 0.25, 
     ]
     p = 0
     t = 0
@@ -73,7 +73,7 @@ def main():
         set_global_agent_id(agent_id)
 
         # Set the project folder
-        project_folder = f"tmp/{agent_id}"
+        project_folder = f"/home/cstone/source/ang_projects/{agent_id}"
         os.makedirs(project_folder, exist_ok=True)
 
         # Add file handler with the same AgentFormatter
@@ -140,6 +140,10 @@ def main():
             if hasattr(e, 'completion') and e.completion is not None:
                 print("Token usage:", e.completion.usage)
                 print("Partial content:", e.completion.choices[0].message.content)
+
+        remove_file_handler(f"{project_folder}/workflow.log")  # Clean up the file handler after each run
+        new_location = shutil.move(project_folder, f"/home/cstone/source/ang_projects_exported/{agent_id}")
+        print(f"Project folder moved to: {new_location}")
 
         # Advance prompt/temperature indices.
         t += 1

@@ -63,3 +63,11 @@ def add_file_handler(filepath):
     file_handler = logging.FileHandler(filepath)
     file_handler.setFormatter(_make_formatter("None"))
     root.addHandler(file_handler)
+
+def remove_file_handler(filepath):
+    """Remove a FileHandler with the given filepath from the root logger."""
+    root = logging.getLogger()
+    for handler in root.handlers[:]:
+        if isinstance(handler, logging.FileHandler) and handler.baseFilename == filepath:
+            root.removeHandler(handler)
+            handler.close()

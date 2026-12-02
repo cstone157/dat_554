@@ -4,9 +4,18 @@ ede14964,"Write a python package that includes a function to calculate the dista
 6cced353,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.,.1,"SUCCESS",""
 0b9bb8ae,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",.15,"SUCCESS",""
 1b3a1e74,"Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",.1,"HALLUCINATION","Didn't create a funtion or library to calculate the distance of coordinates, instead wrote function for string manipulation."
+f21f6dca,"Make a simple Python script that calculates the distance between two geographic coordinates.",.4,"FAILURE","The system is in a deadlock state: all tasks are completed, but `eval_passed` remains false with no unresolved issues to fix. The orchestration log shows the pipeline has routed to 'Evaluator' for four consecutive iterations (9-12) without any state change (`eval_passed` is still false). This indicates an infinite loop where the Evaluator cannot pass despite no actionable issues existing. With `iterations` at 13, it is highly probable that the iteration threshold (typically 10 in this context) has been exceeded. As the Lead Systems Architect, I must break this non-productive loop by forcing completion and logging the deadlock issue."
+b1aed1c5,"Make a simple Python script that calculates the distance between two geographic coordinates.",0.5,"ERROR","LLM timed out crashed"
+e6446cac,"Write a python package for working with coordinates composed of latitude and longitude values.  It should include a function to calculate the distance between two geographic coordinates using the Haversine formula.  And a function to calculate the heading from one coordinate to another.",0.5,"SUCCESS","Marked by LLM, but actually finished, there was just an issue that couldn't be resolved"
+e355bafd,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",0.65,"ERROR","LLM timed out"
+2bf18d2b,"Make a simple Python script that calculates the distance between two geographic coordinates.",0.6,"HALLUCINATION","Called a non existent tool (run_cmd)"
+71eb0376,"Write a python package that includes a function to calculate the distance between two geographic coordinates using the Haversine formula.",0.2,"",""
 
 
 ,"",,"",""
+
+-- ++++++++++++++++++++++++++++++++++ NOTE ++++++++++++++++++++++++++++++++++
+f21f6dca - review worklog, there's a bunch of entries for other attempts
 
 -- ++++++++++++++++++++++++++++++++++ OLD BELOW ++++++++++++++++++++++++++++++++++
 
@@ -19,42 +28,4 @@ clear && export PROJ_PATH="tmp/p00" && mkdir $PROJ_PATH -p && python3 main.py -p
 -  : Write a simple web server to host a static html page, that displays fireworks using javascript.
 -  : Build an application in python that is a grcp data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in the ADSB format.
 -  : Build an application in python that is a grcp data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in the ADSB format.
-
-Basic & Casual (Language Unspecified)
-
-Write a function that takes a file path and checks if the contents are formatted as a valid CSV.
-How do I write a script to verify that an uploaded file is actually a properly structured CSV and not corrupted?
-Create a quick helper function that returns True if a file is a valid CSV and False otherwise.
-
-Beginner & Standard Python
-
-Write a Python function using the built-in csv module to check if a file's contents are validly formatted.
-Give me a Python function that opens a file, reads its contents, and validates that every row has the exact same number of columns.
-Write a function in Python that checks if a file is a valid CSV, making sure to catch any exceptions if the file is empty, missing, or malformed.
-
-Intermediate (Handling Edge Cases & Dialects)
-
-Create a function that validates a CSV file's structure while properly accounting for quoted fields that contain commas or line breaks.
-Write a Python function using csv.Sniffer to automatically detect the delimiter and verify that the file is consistently formatted.
-Build a validation function that checks if a file is a valid CSV, specifically ensuring it uses UTF-8 encoding and doesn't contain null bytes or binary garbage.
-Write a Python function that validates a CSV file and returns a tuple containing a boolean status and a descriptive error message explaining why it failed (e.g., 'Mismatched column count on row 14').
-
-Advanced & Production-Ready
-
-Write a memory-efficient Python function that streams a large file line-by-line to validate CSV formatting without loading the entire file into RAM.
-Create a function that accepts a file-like object (io.StringIO or an open file stream) and validates that it adheres to RFC 4180 CSV standards, including proper quote escaping.
-Write a fully type-hinted Python function with a Google-style docstring that validates a CSV file's syntax, checks for a non-empty header row, and ensures there are no trailing empty columns.
-Act as a senior data engineer. Write a robust, production-ready function that validates an incoming file for CSV integrity, checking for consistent column counts, valid delimiters (comma, tab, or semicolon), and encoding errors, while raising custom exceptions for each failure mode.
-Generate a complete Python module containing a CSV validation function alongside a suite of pytest unit tests covering valid CSVs, ragged rows, unclosed quotes, empty files, and non-text binary files.
-Write a function in a file called csv_test.py, the function is called csv_validate, and should validate that the file passed as a parameter is a valid csv that can be read by the pandas library.
-Write a function that will scan the contents of a file and ensure that its a valid csv readable by standard csv tools.
-Contruct a function that will read in a csv and determine if the file is a validly formatted.
-
-
--  : Build an application in python that is a SSE data stream that sends messages tracking the flight paths of 10 to 15 airplanes flying in random directions.  The data needs to be in a json format, that includes a destination, location, altitude, air speed, and flight id.
--  : 
--  : Write a python script that takes a single argument with the path to a folder, the script should list all of the csv and xml files located in the folder and the child folders.
--  : Write a command-line application to play tic-tac-toe.  The game should support single player mode, where the user plays agains the computer.  And it should support two player mode that uses a shared keyboard.
--  : Write a command-line application in python that play's tic-tac-toe.  The game should allow for two players to play using a shared keyboard, with player one using the keys 'q','w','e','a','s','d','z','x','c' to place their pieces, and player two using the numpad to place their characters.  The game should also have a one player mode against the computer, the computer should use random placement of pieces.
-
 
